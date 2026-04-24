@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot AI — Novantara</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0A0A0F;
+    --ink2: #1C1C28;
+    --teal: #0ABFA3;
+    --teal-dim: rgba(10,191,163,0.12);
+    --teal-glow: rgba(10,191,163,0.35);
+    --amber: #F5A623;
+    --muted: #8A8A9A;
+    --surface: #131320;
+    --card: #181828;
+    --border: rgba(255,255,255,0.07);
+    --white: #FFFFFF;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--ink);
+    color: var(--white);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,15,0.7);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--white);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--teal); }
+
+  .nav-cta {
+    background: var(--teal);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    padding: 10px 24px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 120px 60px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 70% 40%, rgba(10,191,163,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 20% 80%, rgba(245,166,35,0.06) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  /* Animated grid */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(10,191,163,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10,191,163,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 60% 40%, black 20%, transparent 80%);
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--teal-dim);
+    border: 1px solid rgba(10,191,163,0.3);
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 100px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--teal);
+    position: relative;
+  }
+  .hero h1 em::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 0; right: 0;
+    height: 3px;
+    background: var(--teal);
+    opacity: 0.4;
+    border-radius: 2px;
+  }
+
+  .hero-desc {
+    font-size: 17px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    max-width: 520px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 14px 32px;
+    border-radius: 4px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { background: #0dd4b4; transform: translateY(-1px); }
+
+  .btn-ghost {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: white; }
+  .btn-ghost svg { transition: transform 0.2s; }
+  .btn-ghost:hover svg { transform: translateX(4px); }
+
+  /* Hero stats */
+  .hero-stats {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 1;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    min-width: 180px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), transparent);
+  }
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--teal);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ─── SECTION COMMON ─── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 60px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    max-width: 520px;
+    margin-bottom: 60px;
+  }
+
+  /* ─── MASALAH SECTION ─── */
+  .masalah { background: var(--surface); }
+
+  .masalah-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .masalah-item {
+    background: var(--card);
+    padding: 32px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .masalah-item:hover { background: #1e1e32; }
+
+  .masalah-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .masalah-item h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+  .masalah-item p {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── FITUR SECTION ─── */
+  .fitur-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .fitur-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fitur-item {
+    display: flex;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .fitur-item:first-child { padding-top: 0; }
+  .fitur-item:last-child { border-bottom: none; }
+  .fitur-item:hover .fitur-num { background: var(--teal); color: var(--ink); }
+
+  .fitur-num {
+    min-width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(10,191,163,0.4);
+    color: var(--teal);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    margin-top: 2px;
+  }
+
+  .fitur-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .fitur-text p {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Mock chat UI */
+  .chat-mock {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    position: sticky;
+    top: 100px;
+  }
+
+  .chat-header {
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chat-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), #0880f0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .chat-info span {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .chat-info small {
+    font-size: 11px;
+    color: var(--teal);
+  }
+  .chat-status {
+    margin-left: auto;
+    width: 8px; height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #22c55e;
+  }
+
+  .chat-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 320px;
+  }
+
+  .msg {
+    max-width: 80%;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    animation: msgIn 0.4s ease both;
+  }
+  .msg-bot {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: rgba(255,255,255,0.85);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg-user {
+    background: var(--teal);
+    color: var(--ink);
+    font-weight: 500;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-time {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .msg-bot .msg-time { text-align: left; }
+  .msg-user .msg-time { text-align: right; color: rgba(10,10,15,0.5); }
+
+  .typing {
+    align-self: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .typing span {
+    width: 6px; height: 6px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); background: var(--teal); }
+  }
+
+  /* ─── INVESTASI ─── */
+  .investasi { background: var(--surface); }
+
+  .pricing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .pricing-header {
+    padding: 36px 40px;
+    background: linear-gradient(135deg, rgba(10,191,163,0.15), rgba(10,191,163,0.05));
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pricing-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .pricing-header p { font-size: 13px; color: var(--muted); }
+
+  .pricing-badge {
+    background: var(--teal);
+    color: var(--ink);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    text-transform: uppercase;
+  }
+
+  .pricing-rows {
+    padding: 0 40px;
+  }
+
+  .pricing-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pricing-row:last-child { border-bottom: none; }
+
+  .pricing-row-left span {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .pricing-row-left small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .pricing-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--teal);
+    white-space: nowrap;
+  }
+  .pricing-amount.included {
+    font-size: 13px;
+    color: #22c55e;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.2);
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+
+  .pricing-total {
+    margin: 0 40px;
+    padding: 24px 0;
+    border-top: 1px solid rgba(10,191,163,0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pricing-total span {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pricing-total-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--teal);
+  }
+
+  .pricing-note {
+    margin: 0 40px 32px;
+    background: rgba(245,166,35,0.08);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.6;
+  }
+  .pricing-note strong { color: var(--amber); }
+
+  /* ─── TIMELINE ─── */
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .timeline-grid::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    z-index: 0;
+  }
+
+  .tl-item {
+    text-align: center;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tl-dot {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--teal);
+    transition: all 0.3s;
+  }
+  .tl-item:hover .tl-dot {
+    background: var(--teal);
+    color: var(--ink);
+    box-shadow: 0 0 20px var(--teal-glow);
+  }
+
+  .tl-week {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .tl-item h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+  .tl-item p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── CTA SECTION ─── */
+  .cta-section {
+    background: var(--ink2);
+    text-align: center;
+    padding: 120px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(10,191,163,0.1) 0%, transparent 70%);
+  }
+  .cta-section > * { position: relative; z-index: 1; }
+
+  .cta-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .cta-section h2 span { color: var(--teal); }
+
+  .cta-section p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 48px;
+    font-weight: 300;
+  }
+
+  .contact-grid {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .contact-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 12px 24px;
+    text-decoration: none;
+    color: var(--white);
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+  .contact-pill:hover {
+    border-color: var(--teal);
+    background: var(--teal-dim);
+    transform: translateY(-2px);
+  }
+  .contact-pill-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--teal-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 28px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+  }
+  footer strong {
+    font-family: 'Syne', sans-serif;
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav, section, .hero, .cta-section, footer { padding-left: 24px; padding-right: 24px; }
+    .hero-stats { display: none; }
+    .fitur-wrap { grid-template-columns: 1fr; }
+    .masalah-grid { grid-template-columns: 1fr; }
+    .timeline-grid { grid-template-columns: 1fr 1fr; }
+    .timeline-grid::before { display: none; }
+    .chat-mock { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Nova<span>ntara</span></div>
+  <a href="#kontak" class="nav-cta">Hubungi Kami →</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Layanan Unggulan Novantara
+    </div>
+    <h1>Otomatiskan<br>Bisnis Anda dengan<br><em>Chatbot AI</em></h1>
+    <p class="hero-desc">Solusi kecerdasan buatan yang dirancang untuk mempercepat respons, meningkatkan kepuasan pelanggan, dan menghemat biaya operasional — bekerja 24 jam tanpa henti.</p>
+    <div class="hero-actions">
+      <a href="#kontak" class="btn-primary">
+        Mulai Konsultasi Gratis
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#fitur" class="btn-ghost">
+        Lihat Fitur
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-number">80%</div>
+      <div class="stat-label">Pertanyaan dijawab<br>otomatis tanpa staf</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">24/7</div>
+      <div class="stat-label">Layanan aktif tanpa<br>jeda & hari libur</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">3×</div>
+      <div class="stat-label">Lebih cepat dari<br>respons manual</div>
+    </div>
+  </div>
+</div>
+
+<!-- MASALAH -->
+<section class="masalah reveal">
+  <div class="section-label">Identifikasi Masalah</div>
+  <h2 class="section-title">Tantangan Umum<br>yang Menghambat Bisnis</h2>
+  <p class="section-desc">Sebelum berinvestasi di solusi, pahami dulu akar masalahnya.</p>
+  <div class="masalah-grid">
+    <div class="masalah-item">
+      <span class="masalah-icon">📲</span>
+      <h3>Pesan Menumpuk Tidak Terbalas</h3>
+      <p>Ratusan pesan masuk setiap hari sering terlewat, terutama di luar jam kerja — membuat calon pelanggan beralih ke kompetitor.</p>
+    </div>
+    <div class="masalah-item">
+      <span class="masalah-icon">🔁</span>
+      <h3>Pertanyaan Berulang Menyita Waktu</h3>
+      <p>Tim Anda menghabiskan jam kerja untuk menjawab pertanyaan yang sama berulang kali, bukan fokus pada pekerjaan bernilai tinggi.</p>
+    </div>
+    <div class="masalah-item">
+      <span class="masalah-icon">😔</span>
+      <h3>Pengalaman Pelanggan Tidak Konsisten</h3>
+      <p>Kualitas respons bergantung pada individu dan kondisi staf — bukan standar layanan yang terukur dan dapat diandalkan.</p>
+    </div>
+    <div class="masalah-item">
+      <span class="masalah-icon">📈</span>
+      <h3>Biaya Operasional Terus Membengkak</h3>
+      <p>Menambah tim customer service untuk menangani volume pesan yang terus meningkat bukan solusi yang skalabel jangka panjang.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FITUR -->
+<section id="fitur" style="padding-top: 100px; padding-bottom: 100px;">
+  <div class="fitur-wrap">
+    <div class="reveal">
+      <div class="section-label">Solusi Kami</div>
+      <h2 class="section-title">Fitur Unggulan<br>Chatbot AI</h2>
+      <p class="section-desc">Dibangun khusus untuk kebutuhan bisnis Anda — bukan template generik.</p>
+      <div class="fitur-list">
+        <div class="fitur-item">
+          <div class="fitur-num">01</div>
+          <div class="fitur-text">
+            <h3>Auto-Reply Cerdas & Kontekstual</h3>
+            <p>Menjawab pertanyaan pelanggan secara otomatis dengan bahasa natural yang ramah dan sesuai identitas brand Anda.</p>
+          </div>
+        </div>
+        <div class="fitur-item">
+          <div class="fitur-num">02</div>
+          <div class="fitur-text">
+            <h3>Sistem Booking & Reminder Otomatis</h3>
+            <p>Pelanggan reservasi langsung via chat — sistem mencatat jadwal dan mengirim pengingat otomatis H-1.</p>
+          </div>
+        </div>
+        <div class="fitur-item">
+          <div class="fitur-num">03</div>
+          <div class="fitur-text">
+            <h3>Informasi Layanan Terstandarisasi</h3>
+            <p>Detail layanan, promo, dan harga tersedia instan — akurat dan konsisten tanpa bergantung pada staf.</p>
+          </div>
+        </div>
+        <div class="fitur-item">
+          <div class="fitur-num">04</div>
+          <div class="fitur-text">
+            <h3>Terintegrasi WhatsApp, Instagram & Website</h3>
+            <p>Satu chatbot, semua platform. Pelanggan dilayani di mana pun mereka berada.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Mock -->
+    <div class="chat-mock reveal" style="transition-delay: 0.2s;">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-info">
+          <span>Novantara Assistant</span>
+          <small>● Online sekarang</small>
+        </div>
+        <div class="chat-status"></div>
+      </div>
+      <div class="chat-body">
+        <div class="msg msg-bot" style="animation-delay:0.2s">
+          Halo! 👋 Selamat datang. Ada yang bisa saya bantu hari ini?
+          <div class="msg-time">09:00</div>
+        </div>
+        <div class="msg msg-user" style="animation-delay:0.6s">
+          Saya mau tanya soal layanan dan harganya
+          <div class="msg-time">09:01</div>
+        </div>
+        <div class="msg msg-bot" style="animation-delay:1s">
+          Tentu! Kami menyediakan berbagai paket layanan. Untuk detail lengkap, saya bisa kirimkan katalog atau langsung bantu Anda memilih yang paling sesuai kebutuhan. 😊
+          <div class="msg-time">09:01</div>
+        </div>
+        <div class="msg msg-user" style="animation-delay:1.4s">
+          Bisa bantu saya booking konsultasi?
+          <div class="msg-time">09:02</div>
+        </div>
+        <div class="typing" style="animation-delay:1.8s">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section style="background: var(--surface); padding-top: 100px; padding-bottom: 100px;">
+  <div class="reveal" style="text-align: center; margin-bottom: 60px;">
+    <div class="section-label" style="text-align:center">Proses Kerja</div>
+    <h2 class="section-title" style="text-align:center">Dari Konsultasi<br>Hingga Go-Live</h2>
+  </div>
+  <div class="timeline-grid reveal">
+    <div class="tl-item">
+      <div class="tl-dot">1</div>
+      <div class="tl-week">Minggu 1</div>
+      <h3>Konsultasi & Analisis</h3>
+      <p>Diskusi kebutuhan bisnis, identifikasi alur komunikasi, dan penentuan platform target.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">2</div>
+      <div class="tl-week">Minggu 2–3</div>
+      <h3>Pembangunan & Konfigurasi</h3>
+      <p>Pengembangan alur percakapan, integrasi platform, dan kustomisasi sesuai brand.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">3</div>
+      <div class="tl-week">Minggu 4</div>
+      <h3>Testing & Penyempurnaan</h3>
+      <p>Uji coba internal, revisi berdasarkan feedback, dan simulasi skenario nyata.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">4</div>
+      <div class="tl-week">Minggu 5</div>
+      <h3>Go-Live & Pelatihan</h3>
+      <p>Peluncuran resmi dan pelatihan tim untuk mengelola dashboard secara mandiri.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTASI -->
+<section class="investasi" id="investasi">
+  <div class="reveal" style="text-align:center; margin-bottom: 48px;">
+    <div class="section-label" style="text-align:center">Investasi</div>
+    <h2 class="section-title" style="text-align:center">Transparan & Tanpa<br>Biaya Tersembunyi</h2>
+  </div>
+  <div class="pricing-card reveal">
+    <div class="pricing-header">
+      <div>
+        <h3>Paket Chatbot AI</h3>
+        <p>Solusi lengkap untuk otomasi customer service bisnis Anda</p>
+      </div>
+      <div class="pricing-badge">Rekomendasi</div>
+    </div>
+    <div class="pricing-rows">
+      <div class="pricing-row">
+        <div class="pricing-row-left">
+          <span>Setup & Konfigurasi</span>
+          <small>Pembuatan alur percakapan, integrasi platform, training data awal</small>
+        </div>
+        <div class="pricing-amount">Rp 5.000.000</div>
+      </div>
+      <div class="pricing-row">
+        <div class="pricing-row-left">
+          <span>Biaya Bulanan</span>
+          <small>Hosting, pemeliharaan, update konten, support teknis</small>
+        </div>
+        <div class="pricing-amount">Rp 1.100.000<span style="font-size:13px;color:var(--muted);font-weight:400">/bln</span></div>
+      </div>
+      <div class="pricing-row">
+        <div class="pricing-row-left">
+          <span>Pelatihan Tim</span>
+          <small>1 sesi onboarding + panduan lengkap penggunaan dashboard</small>
+        </div>
+        <div class="pricing-amount included">✓ Termasuk</div>
+      </div>
+      <div class="pricing-row">
+        <div class="pricing-row-left">
+          <span>Garansi & Revisi</span>
+          <small>30 hari garansi bug & 2× revisi alur percakapan</small>
+        </div>
+        <div class="pricing-amount included">✓ Termasuk</div>
+      </div>
+    </div>
+    <div class="pricing-total">
+      <span>Total Investasi Awal</span>
+      <div class="pricing-total-amount">Rp 5.000.000</div>
+    </div>
+    <div class="pricing-note">
+      💡 <strong>Catatan:</strong> Harga bersifat fleksibel dan dapat disesuaikan dengan skala dan kebutuhan spesifik bisnis Anda. Kami terbuka untuk diskusi paket yang paling sesuai anggaran.
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="kontak">
+  <h2>Siap <span>Bertransformasi</span>?</h2>
+  <p>Hubungi kami sekarang untuk konsultasi gratis — tanpa komitmen, tanpa tekanan.</p>
+  <div class="contact-grid">
+    <a href="https://wa.me/6208970266038" class="contact-pill" target="_blank">
+      <span class="contact-pill-icon">💬</span>
+      <span>08970266038</span>
+    </a>
+    <a href="mailto:novantara044@gmail.com" class="contact-pill">
+      <span class="contact-pill-icon">✉️</span>
+      <span>novantara044@gmail.com</span>
+    </a>
+    <a href="https://instagram.com/Novantara_01" class="contact-pill" target="_blank">
+      <span class="contact-pill-icon">📸</span>
+      <span>@Novantara_01</span>
+    </a>
+  </div>
+  <a href="https://wa.me/6208970266038" class="btn-primary" style="font-size:15px; padding: 16px 40px;">
+    Mulai Sekarang
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div><strong>Novantara</strong> — Konsultan Transformasi Digital</div>
+  <div>© 2025 Novantara. Seluruh hak cipta dilindungi.</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Animate chat messages on scroll
+  const chatMock = document.querySelector('.chat-mock');
+  if (chatMock) {
+    const chatObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        document.querySelectorAll('.msg, .typing').forEach((el, i) => {
+          el.style.opacity = '0';
+          setTimeout(() => {
+            el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+            el.style.opacity = '1';
+          }, i * 500 + 300);
+        });
+        chatObserver.disconnect();
+      }
+    }, { threshold: 0.3 });
+    chatObserver.observe(chatMock);
+  }
+</script>
+</body>
+</html>
